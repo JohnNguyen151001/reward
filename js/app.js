@@ -340,8 +340,15 @@
     e.preventDefault();
     els.formError.hidden = true;
 
+    const phoneInput = document.getElementById("phone");
+    if (!phoneInput) {
+      els.formError.textContent = "Không tìm thấy ô số điện thoại. Hãy tải lại trang.";
+      els.formError.hidden = false;
+      return;
+    }
+
     const data = {
-      phone: normalizePhone(els.phone.value),
+      phone: normalizePhone(phoneInput.value),
       timestamp: new Date().toISOString(),
     };
 
