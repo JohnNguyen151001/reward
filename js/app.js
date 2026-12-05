@@ -1,14 +1,14 @@
 (() => {
   "use strict";
 
-  // Giải thưởng kiểu sự kiện nhân viên — ô thắng vẫn là Haidilao (ẩn ý voucher ăn uống)
+  // Chỉ ô "Voucher ăn uống" là trúng. Kim luôn dừng ở ô đó, rồi mở thưởng.
   const PRIZES = [
-    { label: "Haidilao", color: "#1e5eff", text: "#fff", win: true },
-    { label: "AirPods", color: "#e8eef8", text: "#1a2332", win: false },
-    { label: "Thẻ quà 500K", color: "#0d3bb8", text: "#fff", win: false },
-    { label: "Phiếu mua sắm", color: "#c9a227", text: "#1a2332", win: false },
-    { label: "Tai nghe", color: "#f0f4fa", text: "#1a2332", win: false },
-    { label: "Chúc may mắn", color: "#334155", text: "#fff", win: false },
+    { label: "Voucher ăn uống", lines: ["Voucher", "ăn uống"], color: "#1e5eff", text: "#fff", win: true },
+    { label: "Chúc may mắn lần sau", lines: ["Chúc", "may mắn"], color: "#e8eef8", text: "#1a2332", win: false },
+    { label: "Thẻ quà 500K", lines: ["Thẻ quà", "500K"], color: "#0d3bb8", text: "#fff", win: false },
+    { label: "Phiếu mua sắm", lines: ["Phiếu", "mua sắm"], color: "#c9a227", text: "#1a2332", win: false },
+    { label: "Tai nghe", lines: ["Tai nghe"], color: "#f0f4fa", text: "#1a2332", win: false },
+    { label: "Chúc may mắn lần sau", lines: ["May mắn", "lần sau"], color: "#334155", text: "#fff", win: false },
   ];
 
   const WIN_INDEX = PRIZES.findIndex((p) => p.win);
@@ -37,9 +37,7 @@
     lightboxClose: document.getElementById("lightbox-close"),
     fold: document.getElementById("fold"),
     foldCover: document.getElementById("fold-cover"),
-    name: document.getElementById("name"),
     phone: document.getElementById("phone"),
-    address: document.getElementById("address"),
   };
 
   const state = {
@@ -120,10 +118,15 @@
 
       ctx.save();
       ctx.rotate(start + slice / 2);
-      ctx.textAlign = "right";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
       ctx.fillStyle = prize.text;
       ctx.font = "bold 13px Be Vietnam Pro, sans-serif";
-      ctx.fillText(prize.label, radius - 14, 4);
+      const lines = prize.lines || [prize.label];
+      lines.forEach((line, lineIndex) => {
+        const y = (lineIndex - (lines.length - 1) / 2) * 16;
+        ctx.fillText(line, radius * 0.62, y);
+      });
       ctx.restore();
     });
 
@@ -142,6 +145,11 @@
     ctx.fillText("SPIN", 0, 1);
 
     ctx.restore();
+  }
+
+  function landedIndex(rotation) {
+    const pointerAngle = ((-rotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    return Math.floor(pointerAngle / slice) % PRIZES.length;
   }
 
   function targetRotation() {
@@ -178,7 +186,8 @@
         requestAnimationFrame(frame);
       } else {
         state.spinning = false;
-        setTimeout(showWin, 500);
+        const prize = PRIZES[landedIndex(state.rotation)];
+        if (prize && prize.win) setTimeout(showWin, 500);
       }
     }
 
@@ -208,12 +217,14 @@
 
   function showWin() {
     enableCuteMode();
-    els.winnerName.textContent = state.userName || "chị yêu";
-    if (els.fold) els.fold.classList.remove("is-open");
+    if (els.winnerName) els.winnerName.textContent = state.userName || "chị yêu";
+    if (els.fold) {
+      els.fold.classList.remove("is-open", "is-grown");
+    }
     showScreen(els.winScreen);
     window.scrollTo({ top: 0, behavior: "smooth" });
     window.clearTimeout(state.openTimer);
-    state.openTimer = window.setTimeout(openCard, 1400);
+    state.openTimer = window.setTimeout(openCard, 900);
   }
 
   if (els.foldCover) {
@@ -293,14 +304,8 @@
   }
 
   function validate(data) {
-    if (!data.name || data.name.length < 2) {
-      return "Vui lòng nhập họ và tên.";
-    }
     if (!/^0\d{9}$/.test(data.phone)) {
       return "Số điện thoại phải gồm 10 số và bắt đầu bằng 0.";
-    }
-    if (!data.address || data.address.length < 5) {
-      return "Vui lòng nhập địa chỉ nhận quà đầy đủ hơn.";
     }
     return "";
   }
@@ -336,9 +341,7 @@
     els.formError.hidden = true;
 
     const data = {
-      name: els.name.value.trim(),
       phone: normalizePhone(els.phone.value),
-      address: els.address.value.trim(),
       timestamp: new Date().toISOString(),
     };
 
@@ -349,7 +352,7 @@
       return;
     }
 
-    state.userName = data.name;
+    state.userName = "";
     setSubmitting(true);
 
     try {
