@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Quay thưởng cuối năm — Nhân viên 2025</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Nunito:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=open2" />
+</head>
+<body class="mode-corp">
+  <!-- Hiệu ứng Noel chỉ hiện khi trúng -->
+  <div class="fx fx--cute" id="cute-fx" hidden aria-hidden="true">
+    <div class="snow" id="snow"></div>
+    <div class="sparkles" id="sparkles"></div>
+    <div class="lights">
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <main class="app">
+    <!-- Màn form — giao diện công ty -->
+    <section class="screen screen--active" id="screen-form">
+      <div class="card card--corp">
+        <div class="corp-badge">SỰ KIỆN NỘI BỘ</div>
+        <p class="corp-eyebrow">Year-End Celebration 2025</p>
+        <h1 class="title title--corp">Quay thưởng cuối năm</h1>
+        <p class="subtitle subtitle--corp">
+          Chương trình tri ân nhân viên. Vui lòng nhập thông tin để tham gia nhận quà.
+        </p>
+
+        <form id="entry-form" novalidate>
+          <label class="field">
+            <span>Họ và tên</span>
+            <input type="text" name="name" id="name" placeholder="Nguyễn Văn A" required autocomplete="name" />
+          </label>
+          <label class="field">
+            <span>Số điện thoại</span>
+            <input type="tel" name="phone" id="phone" placeholder="09xxxxxxxx" required inputmode="numeric" autocomplete="tel" />
+          </label>
+          <label class="field">
+            <span>Địa chỉ nhận quà</span>
+            <textarea name="address" id="address" rows="2" placeholder="Số nhà, đường, phường/xã, quận/huyện..." required></textarea>
+          </label>
+          <p class="form-error" id="form-error" hidden></p>
+          <button type="submit" class="btn btn--corp" id="btn-submit">
+            <span class="btn__label">Tiếp tục quay thưởng</span>
+            <span class="btn__loading" hidden>Đang xử lý...</span>
+          </button>
+        </form>
+        <p class="corp-footnote">Áp dụng cho nhân viên đang làm việc · Mỗi người 1 lượt quay</p>
+      </div>
+    </section>
+
+    <!-- Màn vòng quay — giao diện công ty -->
+    <section class="screen" id="screen-wheel">
+      <div class="card card--corp card--wheel">
+        <p class="corp-eyebrow">Lucky Draw</p>
+        <h2 class="title title--corp title--sm">Vòng quay may mắn</h2>
+        <p class="subtitle subtitle--corp">Nhấn nút bên dưới để bắt đầu. Chúc bạn may mắn!</p>
+
+        <div class="wheel-wrap">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <canvas id="wheel" width="320" height="320" aria-label="Vòng quay thưởng nhân viên"></canvas>
+        </div>
+
+        <ul class="prize-legend" aria-hidden="true">
+          <li>Voucher ăn uống</li>
+          <li>Tai nghe không dây</li>
+          <li>Thẻ quà tặng</li>
+          <li>Phiếu mua sắm</li>
+        </ul>
+
+        <button type="button" class="btn btn--corp" id="btn-spin" disabled>
+          Đang chuẩn bị...
+        </button>
+      </div>
+    </section>
+
+    <!-- Màn trúng — thiệp Noel -->
+    <section class="screen" id="screen-win">
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+      <div class="floating-hearts" id="floating-hearts" aria-hidden="true"></div>
+
+      <div class="card-stage">
+      <div class="fold" id="fold">
+      <article class="reveal">
+        <div class="reveal__halo" aria-hidden="true"></div>
+        <p class="reveal__kicker">Merry Christmas</p>
+        <h2 class="reveal__greet">Chúc mừng chị</h2>
+        <p class="reveal__for">Dành cho <strong id="winner-name">chị yêu</strong></p>
+
+        <div class="voucher">
+          <span class="voucher__shine" aria-hidden="true"></span>
+          <span class="voucher__seal">WIN</span>
+          <img class="voucher__logo" src="assets/haidilao.png" alt="" onerror="this.remove()" />
+          <p class="voucher__brand">Haidilao</p>
+          <h3 class="voucher__title">Vé đi ăn</h3>
+          <p class="voucher__sub">Một buổi lẩu ấm · Mùa Noel</p>
+        </div>
+
+        <p class="reveal__msg">Em mời chị một buổi lẩu ấm<br />mùa Noel ạ</p>
+
+        <div class="memories" aria-label="Những dòng chữ viết tay">
+          <button type="button" class="memory memory--hero" data-note="assets/note-2.jpg" data-cap="Em thương chị">
+            <img src="assets/note-2.jpg" alt="Em thương chị viết tay" />
+            <span>Em thương chị</span>
+          </button>
+          <div class="memories__row">
+            <button type="button" class="memory" data-note="assets/note-1.jpg" data-cap="Em thương chị">
+              <img src="assets/note-1.jpg" alt="Võ Thị Kim Ngân — Em thương chị" />
+              <span>thương chị</span>
+            </button>
+            <button type="button" class="memory" data-note="assets/note-3.jpg" data-cap="Em thích chị?">
+              <img src="assets/note-3.jpg" alt="Em thích chị?" />
+              <span>Em thích chị?</span>
+            </button>
+            <button type="button" class="memory" data-note="assets/note-4.jpg" data-cap="Kim Ngân">
+              <img src="assets/note-4.jpg" alt="Võ Thị Kim Ngân viết tay" />
+              <span>Kim Ngân</span>
+            </button>
+          </div>
+          <p class="memories__hint">Chạm ảnh để xem rõ nét</p>
+        </div>
+
+        <p class="reveal__close">
+          Chị ơi, liên hệ em để nhận vé nhaaa…<br />
+          Em đang chờ chị đó <span class="pulse-heart">❤️</span>
+        </p>
+      </article>
+      <button type="button" class="fold__cover" id="fold-cover" aria-label="Mở thiệp">
+        <span class="fold__frame" aria-hidden="true"></span>
+        <span class="fold__mark">❄</span>
+        <span class="fold__to">Dành cho chị</span>
+        <span class="fold__title">Merry Christmas</span>
+        <span class="fold__seal" aria-hidden="true">♥</span>
+        <span class="fold__hint">Chạm để mở thiệp</span>
+      </button>
+      </div>
+      </div>
+
+      <div class="lightbox" id="lightbox" hidden>
+        <button type="button" class="lightbox__close" id="lightbox-close" aria-label="Đóng">×</button>
+        <figure>
+          <img id="lightbox-img" alt="" />
+          <figcaption id="lightbox-cap"></figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
