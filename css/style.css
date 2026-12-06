@@ -258,6 +258,12 @@ body.mode-win .app {
   pointer-events: none;
 }
 
+.fold:not(.is-ready) .love-note,
+.fold:not(.is-ready) .voucher-code,
+.fold:not(.is-ready) .voucher-download {
+  pointer-events: none;
+}
+
 .fold.is-open .fold__cover {
   animation: openCover 1.15s cubic-bezier(0.62, 0.04, 0.28, 1) forwards;
   pointer-events: none;
@@ -777,6 +783,40 @@ body.mode-win .app {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.love-note {
+  grid-column: 1 / -1;
+  width: min(250px, 78%);
+  margin: 0 auto 4px;
+  padding: 8px 8px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 10px 22px rgba(70, 20, 30, 0.16);
+  cursor: zoom-in;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  transform: rotate(-2deg);
+}
+
+.love-note img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 42%;
+  background: #f6f1ea;
+}
+
+.love-note span {
+  display: block;
+  margin-top: 6px;
+  font-family: "Great Vibes", cursive;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: #8b1e3a;
 }
 
 .voucher-download {

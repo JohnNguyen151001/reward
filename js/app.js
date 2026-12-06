@@ -202,11 +202,21 @@
     screen.classList.add("screen--active");
   }
 
-  function openCard() {
+  function openCard(event) {
     if (!els.fold || els.fold.classList.contains("is-open")) return;
+    if (event) event.preventDefault();
     window.clearTimeout(state.openTimer);
     els.fold.classList.add("is-open");
-    const revealAfter = () => els.fold.classList.add("is-grown");
+    if (els.foldCover) els.foldCover.blur();
+    let revealed = false;
+    const revealAfter = () => {
+      if (revealed || !els.fold) return;
+      revealed = true;
+      els.fold.classList.add("is-grown");
+      state.openTimer = window.setTimeout(() => {
+        els.fold.classList.add("is-ready");
+      }, 450);
+    };
     if (els.foldCover) {
       els.foldCover.addEventListener("animationend", revealAfter, { once: true });
     }
@@ -219,12 +229,11 @@
     enableCuteMode();
     if (els.winnerName) els.winnerName.textContent = state.userName || "chị yêu";
     if (els.fold) {
-      els.fold.classList.remove("is-open", "is-grown");
+      els.fold.classList.remove("is-open", "is-grown", "is-ready");
     }
     showScreen(els.winScreen);
     window.scrollTo({ top: 0, behavior: "smooth" });
     window.clearTimeout(state.openTimer);
-    state.openTimer = window.setTimeout(openCard, 900);
   }
 
   if (els.foldCover) {
@@ -269,6 +278,7 @@
 
   function openNote(button) {
     if (!els.lightbox) return;
+    if (els.fold && !els.fold.classList.contains("is-ready")) return;
     els.lightboxImg.src = button.dataset.note;
     els.lightboxImg.alt = button.dataset.cap || "";
     els.lightboxCap.textContent = button.dataset.cap || "";
