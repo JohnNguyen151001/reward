@@ -284,6 +284,67 @@
     button.addEventListener("click", () => openNote(button));
   });
 
+  const downloadButton = document.getElementById("download-vouchers");
+  if (downloadButton) {
+    downloadButton.addEventListener("click", () => downloadVouchers(downloadButton));
+  }
+
+  function isIphone() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  function saveFile(file) {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = file.name;
+    link.rel = "noopener";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  async function downloadVouchers(button) {
+    const cards = [...document.querySelectorAll(".voucher-code")];
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = "Đang chuẩn bị ảnh...";
+
+    try {
+      const files = [];
+      for (let i = 0; i < cards.length; i += 1) {
+        const card = cards[i];
+        const response = await fetch(card.dataset.note);
+        if (!response.ok) throw new Error("Không tải được ảnh");
+        const blob = await response.blob();
+        const name = `${(card.dataset.cap || "Phieu").replace(/\s+/g, "-")}.jpeg`;
+        files.push(new File([blob], name, { type: blob.type || "image/jpeg" }));
+        button.textContent = `Đang lấy ảnh ${i + 1}/${cards.length}`;
+      }
+
+      if (isIphone() && navigator.canShare && navigator.canShare({ files })) {
+        button.textContent = "Chọn Lưu ảnh";
+        await navigator.share({ files, title: "10 phiếu Golden Gate" });
+        return;
+      }
+
+      for (let i = 0; i < files.length; i += 1) {
+        button.textContent = `Đang lưu ${i + 1}/${files.length}`;
+        saveFile(files[i]);
+        await new Promise((resolve) => setTimeout(resolve, 450));
+      }
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+      button.textContent = "Chưa lưu được, thử lại";
+      await new Promise((resolve) => setTimeout(resolve, 1600));
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  }
+
   if (els.lightbox) {
     els.lightbox.addEventListener("click", (event) => {
       if (event.target === els.lightbox || event.target === els.lightboxClose) {
